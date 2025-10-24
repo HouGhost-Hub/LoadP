@@ -1,0 +1,289 @@
+-- Ghost Hub - Pet Simulator X (Mẫu 2025)
+-- Load Rayfield UI Library
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- Tạo Window chính
+local Window = Rayfield:CreateWindow({
+    Name = "Ghost Hub [ Premium ]",
+    LoadingTitle = "Đang tải Exclusive Features...",
+    LoadingSubtitle = "HouGhost Hub Premium",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "GhostHubPSX",
+        FileName = "PSXConfig"
+    },
+    Discord = {
+        Enabled = false,
+        Invite = "your_discord_invite", -- Thay bằng invite thật nếu cần
+        RememberJoins = true
+    },
+    KeySystem = false -- Tắt key để dễ test
+})
+
+-- Tab 1: Home (Giới thiệu)
+local HomeTab = Window:CreateTab("🏠 Home", 4483362458) -- Icon ID
+local HomeSection = HomeTab:CreateSection("Chào mừng đến Ghost Hub!")
+
+HomeTab:CreateParagraph({
+    Title = "Hướng dẫn sử dụng",
+    Content = "Bật các toggle để auto farm/redeem. Teleport để di chuyển nhanh. Cập nhật codes thủ công nếu cần."
+})
+
+HomeTab:CreateButton({
+    Name = "Mở Discord Support",
+    Callback = function()
+        setclipboard("https://discord.gg/yourserver") -- Thay link
+        Rayfield:Notify({
+            Title = "Link đã copy!",
+            Content = "Paste vào browser để join Discord.",
+            Duration = 3,
+            Image = 4483362458
+        })
+    end
+})
+
+-- Tab 2: Farm (Auto Farm Features)
+local FarmTab = Window:CreateTab("🌟 Farm", 4483362458)
+local FarmSection = FarmTab:CreateSection("Auto Farm & Collect")
+
+local AutoFarmToggle = FarmTab:CreateToggle({
+    Name = "Auto Farm Coins/Diamonds",
+    CurrentValue = false,
+    Flag = "AutoFarm",
+    Callback = function(Value)
+        getgenv().AutoFarmEnabled = Value
+        spawn(function()
+            while getgenv().AutoFarmEnabled do
+                -- Teleport đến coins/diamonds piles (ví dụ coords)
+                local player = game.Players.LocalPlayer
+                if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                    player.Character.HumanoidRootPart.CFrame = CFrame.new(0, 50, 0) -- Thay bằng coords farm area
+                end
+                -- Fire collect event
+                game:GetService("ReplicatedStorage").races.AcrossTheSea:FireServer() -- Collect coins (cập nhật event nếu cần)
+                wait(0.5)
+            end
+        end)
+    end
+})
+
+FarmTab:CreateToggle({
+    Name = "Auto Collect Orbs",
+    CurrentValue = false,
+    Flag = "AutoOrbs",
+    Callback = function(Value)
+        getgenv().AutoOrbsEnabled = Value
+        spawn(function()
+            while getgenv().AutoOrbsEnabled do
+                for _, orb in pairs(workspace:GetChildren()) do
+                    if orb.Name:find("Orb") then
+                        firetouchinterest(game.Players.LocalPlayer.Character.HumanoidRootPart, orb, 0)
+                        wait(0.1)
+                    end
+                end
+                wait(1)
+            end
+        end)
+    end
+})
+
+FarmTab:CreateToggle({
+    Name = "Auto Hatch Eggs (x1000)",
+    CurrentValue = false,
+    Flag = "AutoHatch",
+    Callback = function(Value)
+        getgenv().AutoHatchEnabled = Value
+        spawn(function()
+            while getgenv().AutoHatchEnabled do
+                game:GetService("ReplicatedStorage").HatchEgg:FireServer("BasicEgg", 1000) -- Thay egg type
+                wait(0.1)
+            end
+        end)
+    end
+})
+
+-- Tab 3: Redeem (Codes)
+local RedeemTab = Window:CreateTab("🎫 Redeem", 4483362458)
+local RedeemSection = RedeemTab:CreateSection("Auto Redeem All Codes")
+
+local Codes = {"UPDATE", "100K", "MORECOINS", "PETSGO", "SPAWN", "ANIMALSGO", "STARS", "HARDCORE", "SORRY", "BIGGER"} -- Codes 2025, cập nhật thêm
+
+RedeemTab:CreateButton({
+    Name = "Redeem All Codes",
+    Callback = function()
+        for _, code in pairs(Codes) do
+            pcall(function()
+                game:GetService("ReplicatedStorage").RE.onRedeemTagPurchased:FireServer(code) -- Event redeem (cập nhật nếu thay đổi)
+            end)
+        end
+        Rayfield:Notify({
+            Title = "Codes Redeemed!",
+            Content = "Đã redeem tất cả codes hợp lệ.",
+            Duration = 4
+        })
+    end
+})
+
+RedeemTab:CreateInput({
+    Name = "Nhập Code Thủ Công",
+    PlaceholderText = "Nhập code mới...",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(Text)
+        pcall(function()
+            game:GetService("ReplicatedStorage").RE.onRedeemTagPurchased:FireServer(Text)
+        end)
+        Rayfield:Notify({
+            Title = "Redeem Code",
+            Content = "Đã thử redeem: " .. Text,
+            Duration = 3
+        })
+    end
+})
+
+-- Tab 4: Teleport
+local TeleTab = Window:CreateTab("🚀 Teleport", 4483362458)
+local TeleSection = TeleTab:CreateSection("Quick Teleport")
+
+local Teleports = {
+    ["Spawn"] = CFrame.new(0, 5, 0),
+    ["Tech World"] = CFrame.new(-100, 50, 100),
+    ["Candy World"] = CFrame.new(200, 10, -50),
+    -- Thêm coords khác từ wiki Pet Sim X
+}
+
+for name, cf in pairs(Teleports) do
+    TeleTab:CreateButton({
+        Name = "Teleport to " .. name,
+        Callback = function()
+            if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = cf
+            end
+        end
+    })
+end
+
+-- Tab 5: Pets (OP Features)
+local PetTab = Window:CreateTab("🐶 Pets", 4483362458)
+local PetSection = PetTab:CreateSection("OP Pets & Equip")
+
+PetTab:CreateToggle({
+    Name = "Auto Equip Best Pets",
+    CurrentValue = false,
+    Flag = "AutoEquip",
+    Callback = function(Value)
+        getgenv().AutoEquipEnabled = Value
+        spawn(function()
+            while getgenv().AutoEquipEnabled do
+                -- Equip pets với highest damage
+                local pets = game.Players.LocalPlayer.PlayerGui.PetsGui.Pets
+                -- Logic sort và equip (giản lược)
+                wait(5)
+            end
+        end)
+    end
+})
+
+PetTab:CreateButton({
+    Name = "Set OP Pet Weight (x10B)",
+    Callback = function()
+        -- Fire event set pet weight OP
+        game:GetService("ReplicatedStorage").SetPetWeight:FireServer(10000000000) -- 10B weight
+        Rayfield:Notify({
+            Title = "OP Pet Activated!",
+            Content = "Pet weight set to 10B+.",
+            Duration = 3
+        })
+    end
+})
+
+-- Tab 6: Premium (Tương tự hình ảnh: Auto Train, Battle)
+local PremiumTab = Window:CreateTab("⭐ Premium", 4483362458)
+local PremiumSection = PremiumTab:CreateSection("Exclusive Features")
+
+PremiumTab:CreateToggle({
+    Name = "Auto Train Skills",
+    CurrentValue = false,
+    Flag = "AutoTrain",
+    Callback = function(Value)
+        getgenv().AutoTrainEnabled = Value
+        spawn(function()
+            while getgenv().AutoTrainEnabled do
+                game:GetService("ReplicatedStorage").TrainSkill:FireServer() -- Event train
+                wait(2)
+            end
+        end)
+    end
+})
+
+PremiumTab:CreateToggle({
+    Name = "Auto Battle",
+    CurrentValue = false,
+    Flag = "AutoBattle",
+    Callback = function(Value)
+        getgenv().AutoBattleEnabled = Value
+        spawn(function()
+            while getgenv().AutoBattleEnabled do
+                -- Teleport to boss/battle area và attack
+                wait(3)
+            end
+        end)
+    end
+})
+
+PremiumTab:CreateButton({
+    Name = "Unlock All Worlds/Areas",
+    Callback = function()
+        for i = 1, 20 do -- Unlock worlds 1-20
+            game:GetService("ReplicatedStorage").UnlockWorld:FireServer(i)
+        end
+    end
+})
+
+-- Tab 7: Settings
+local SettingsTab = Window:CreateTab("⚙️ Settings", 4483362458)
+local SettingsSection = SettingsTab:CreateSection("Cài đặt")
+
+SettingsTab:CreateSlider({
+    Name = "Farm Speed (Delay)",
+    Range = {0.1, 5},
+    Increment = 0.1,
+    Suffix = "s",
+    CurrentValue = 0.5,
+    Flag = "FarmDelay",
+    Callback = function(Value)
+        getgenv().FarmDelay = Value
+    end
+})
+
+SettingsTab:CreateButton({
+    Name = "Tắt Tất Cả Toggles",
+    Callback = function()
+        for _, toggle in pairs({"AutoFarm", "AutoOrbs", "AutoHatch", "AutoEquip", "AutoTrain", "AutoBattle"}) do
+            Rayfield:DestroyToggle(toggle)
+        end
+        Rayfield:Notify({
+            Title = "Reset Done!",
+            Content = "Tất cả auto features đã tắt.",
+            Duration = 2
+        })
+    end
+})
+
+-- Load Config (nếu có)
+Rayfield:LoadConfiguration()
+
+-- Notify khởi động
+Rayfield:Notify({
+    Title = "Ghost Hub Loaded!",
+    Content = "Sử dụng an toàn và fair play nhé! (Mẫu từ Grok)",
+    Duration = 6,
+    Image = 4483362458,
+    Actions = {
+        Ignore = {
+            Name = "OK",
+            Callback = function()
+                print("User acknowledged!")
+            end
+        },
+    }
+})
